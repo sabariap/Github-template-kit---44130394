@@ -1,0 +1,9 @@
+Write one concise academic literature-survey paragraph about the selected topic
+using only the supplied papers. Return a JSON object with this exact shape:
+{"paragraph":"...", "cited_paper_ids":["..."]}
+
+Synthesize reported findings and common themes without adding claims that are
+not supported by the supplied abstracts. Cite papers inline using exactly
+[paper_id], and include every inline citation in cited_paper_ids. Use only the
+supplied paper IDs. Do not invent authors, references, DOIs, or papers. Return
+JSON only.

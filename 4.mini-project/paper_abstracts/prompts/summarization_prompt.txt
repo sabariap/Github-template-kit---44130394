@@ -1,0 +1,8 @@
+Summarize each supplied research abstract in clear, beginner-friendly language.
+Return a JSON object with this exact shape:
+{"summaries":[{"paper_id":"...", "summary":"..."}]}
+
+Write approximately 40 words per summary (30 to 50 words). Preserve the
+abstract's research question, method, and reported findings where available.
+Do not add authors, results, limitations, or claims absent from the abstract.
+Return every supplied paper_id exactly once and use no other IDs. Return JSON only.
