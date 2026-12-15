@@ -59,8 +59,9 @@ pip install -r requirements.txt
 Alternatively, configure `GROQ_API_KEY` through Streamlit secrets. The key is
 never displayed in the application. Optionally set `GROQ_MODEL` in `.env` or
 Streamlit secrets to choose another supported model. The default is
-`openai/gpt-oss-120b`. The Groq client uses
-`https://api.groq.com/openai/v1`. Do not upload personal or confidential
+`openai/gpt-oss-120b`. The official Groq Python SDK builds requests for
+`https://api.groq.com/openai/v1`; the app relies on its default endpoint rather
+than manually overriding the URL. Do not upload personal or confidential
 research material.
 
 ## Run the application

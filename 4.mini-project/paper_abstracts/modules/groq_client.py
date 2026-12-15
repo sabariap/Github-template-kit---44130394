@@ -19,7 +19,6 @@ from groq import (
 )
 from streamlit.errors import StreamlitSecretNotFoundError
 
-GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL_NAME = "openai/gpt-oss-120b"
 MODEL_NAME = DEFAULT_MODEL_NAME
 MAX_RETRIES = 2
@@ -71,7 +70,6 @@ def _cached_client(api_key: str, model_name: str) -> Groq:
     """Reuse one SDK client per configured key/model within the Streamlit process."""
     return Groq(
         api_key=api_key,
-        base_url=GROQ_BASE_URL,
         max_retries=0,
         timeout=REQUEST_TIMEOUT_SECONDS,
     )

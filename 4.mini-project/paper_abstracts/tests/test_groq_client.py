@@ -13,7 +13,6 @@ from groq import APIStatusError, Groq
 
 from modules.groq_client import (
     DEFAULT_MODEL_NAME,
-    GROQ_BASE_URL,
     GroqConfigurationError,
     GroqRequestError,
     _cached_client,
@@ -62,12 +61,51 @@ class GroqConfigurationTests(unittest.TestCase):
             self.assertIs(first, second)
             groq_constructor.assert_called_once_with(
                 api_key=generated_key,
-                base_url=GROQ_BASE_URL,
                 max_retries=0,
                 timeout=60.0,
             )
         finally:
             _cached_client.clear()
+
+    def test_default_sdk_endpoint_contains_openai_path_once(self):
+        requests = []
+
+        def respond(request):
+            requests.append(str(request.url))
+            return httpx.Response(
+                200,
+                json={
+                    "id": "test-completion",
+                    "object": "chat.completion",
+                    "created": 0,
+                    "model": DEFAULT_MODEL_NAME,
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {"role": "assistant", "content": '{"ok": true}'},
+                            "finish_reason": "stop",
+                        }
+                    ],
+                },
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(respond)) as http_client:
+            client = Groq(
+                api_key=secrets.token_urlsafe(32),
+                http_client=http_client,
+                max_retries=0,
+            )
+            with patch(
+                "modules.groq_client.get_model_name",
+                return_value=DEFAULT_MODEL_NAME,
+            ):
+                result = generate_json("Return JSON.", "{}", client=client)
+
+        self.assertEqual(result, {"ok": True})
+        self.assertEqual(
+            requests,
+            ["https://api.groq.com/openai/v1/chat/completions"],
+        )
 
     def test_chat_completion_uses_configured_model_and_supported_parameters(self):
         client = Mock()
@@ -94,7 +132,7 @@ class GroqConfigurationTests(unittest.TestCase):
             "Groq API error",
             response=httpx.Response(
                 404,
-                request=httpx.Request("POST", GROQ_BASE_URL),
+                request=httpx.Request("POST", "https://api.groq.com"),
             ),
             body={
                 "error": {
@@ -123,14 +161,18 @@ class GroqConfigurationTests(unittest.TestCase):
         self.assertIn(".env", ignored_entries)
 
     def test_local_connection_failure_returns_clear_error(self):
-        client = Groq(
-            api_key=secrets.token_urlsafe(32),
-            base_url="http://127.0.0.1:1",
-            max_retries=0,
-            timeout=1.0,
-        )
-        with self.assertRaisesRegex(GroqRequestError, "Could not connect to Groq"):
-            generate_json("Return JSON.", "{}", client=client)
+        def fail_request(request):
+            raise httpx.ConnectError("mock connection failure", request=request)
+
+        with httpx.Client(transport=httpx.MockTransport(fail_request)) as http_client:
+            client = Groq(
+                api_key=secrets.token_urlsafe(32),
+                http_client=http_client,
+                max_retries=0,
+                timeout=1.0,
+            )
+            with self.assertRaisesRegex(GroqRequestError, "Could not connect to Groq"):
+                generate_json("Return JSON.", "{}", client=client)
 
 
 if __name__ == "__main__":
