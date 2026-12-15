@@ -27,7 +27,7 @@ LIVE_GROQ_TESTS_ENABLED = (
     LIVE_GROQ_TESTS_ENABLED,
     "Set RUN_GROQ_INTEGRATION_TESTS=1 and GROQ_API_KEY to run live Groq tests.",
 )
-class GroqIntegrationTests(unittest.TestCase):
+class Groq02FeatureIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         project_root = Path(__file__).resolve().parents[1]
@@ -52,7 +52,7 @@ class GroqIntegrationTests(unittest.TestCase):
     os.getenv("RUN_GROQ_INVALID_KEY_TEST") == "1",
     "Set RUN_GROQ_INVALID_KEY_TEST=1 to send a request with an ephemeral invalid key.",
 )
-class GroqAuthenticationIntegrationTests(unittest.TestCase):
+class Groq03AuthenticationIntegrationTests(unittest.TestCase):
     def test_invalid_key_is_reported_without_exposing_it(self):
         ephemeral_invalid_key = secrets.token_urlsafe(32)
         client = Groq(
@@ -62,6 +62,19 @@ class GroqAuthenticationIntegrationTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(GroqRequestError, "rejected the API key"):
             generate_json("Return a JSON object.", "{}", client=client)
+
+
+@unittest.skipUnless(
+    LIVE_GROQ_TESTS_ENABLED,
+    "Set RUN_GROQ_INTEGRATION_TESTS=1 and GROQ_API_KEY to run live Groq tests.",
+)
+class Groq01BasicChatIntegrationTests(unittest.TestCase):
+    def test_basic_chat_completion_before_feature_requests(self):
+        result = generate_json(
+            "Return a JSON object with an 'ok' boolean set to true.",
+            "Confirm the Groq chat completion is available.",
+        )
+        self.assertEqual(result, {"ok": True})
 
 
 if __name__ == "__main__":

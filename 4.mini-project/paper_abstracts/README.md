@@ -59,8 +59,9 @@ pip install -r requirements.txt
 Alternatively, configure `GROQ_API_KEY` through Streamlit secrets. The key is
 never displayed in the application. Optionally set `GROQ_MODEL` in `.env` or
 Streamlit secrets to choose another supported model. The default is
-`llama-3.3-70b-versatile`, listed as a Groq production model. Do not upload
-personal or confidential research material.
+`openai/gpt-oss-120b`. The Groq client uses
+`https://api.groq.com/openai/v1`. Do not upload personal or confidential
+research material.
 
 ## Run the application
 
@@ -87,11 +88,11 @@ another CSV.
 5. **Explore:** Pandas performs filters and all counts/aggregations; Plotly
    renders interactive year, venue, topic, and topic-trend charts.
 
-The model is configurable in `modules/groq_client.py` and through `GROQ_MODEL`.
-The default `llama-3.3-70b-versatile` is currently listed by Groq as a
-production model. Structured JSON output is requested for every Groq
-operation. The Streamlit process reuses a cached SDK client, but deliberately
-does not cache research text or AI responses. Rate limits, connection errors,
+The model is configured centrally in `modules/groq_client.py` and optionally
+overridden through `GROQ_MODEL`. The default is `openai/gpt-oss-120b`.
+Structured JSON output is requested for every Groq operation. The Streamlit
+process reuses a cached SDK client, but deliberately does not cache research
+text or AI responses. Rate limits, connection errors,
 server errors, and malformed JSON receive at most two retries; API and
 validation errors are shown to the user. Per-batch progress is shown during
 classification and summarization. Requests are bounded by batch size, abstract
@@ -117,9 +118,10 @@ python -m unittest discover -s tests -v
 The tests cover CSV validation, client configuration and reuse, connection
 errors, long abstracts, taxonomy validation, summary length, and citation
 validation. See [test-log.md](./test-log.md) for case-by-case results. Offline
-tests never call Groq. Live classification, summarization, and survey tests
-require `RUN_GROQ_INTEGRATION_TESTS=1`, a configured API key, and network
-access. Invalid-key behavior can be checked with a one-time generated invalid
+tests never call Groq. Live tests first verify a basic chat completion, then run
+classification, summarization, and survey generation. They require
+`RUN_GROQ_INTEGRATION_TESTS=1`, a configured API key, and network access.
+Invalid-key behavior can be checked with a one-time generated invalid
 key using `RUN_GROQ_INVALID_KEY_TEST=1`; it makes a real authentication request
 without using or storing a credential.
 
