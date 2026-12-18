@@ -73,6 +73,42 @@ The portfolio evaluation reported:
 - 0 tests failed.
 - Application opened without errors.
 
+- 
+---
+
+## Example 3: Groq API Token Rate Limit
+
+### Problem
+
+During AI processing, the application returned an HTTP 429 rate-limit error.
+
+The error indicated that the token-per-minute limit had been exceeded.
+
+### Cause
+
+The API requests were consuming more tokens than the available rate limit allowed within the time window.
+
+### AI Assistance
+
+I used AI assistance to investigate the issue and explore possible ways to reduce token consumption.
+
+### Troubleshooting Approaches
+
+- Reduce the amount of text sent in API requests.
+- Limit the number of simultaneous API requests.
+- Introduce delays between requests.
+- Implement retry handling.
+- Avoid unnecessary repeated AI requests.
+
+### Outcome
+
+The rate-limit issue was investigated, and possible optimization approaches were identified. However, the issue was not fully resolved during development.
+
+### Learning
+
+I learned about API usage limits, token consumption, rate limiting, and the importance of optimizing AI requests.
+
+
 ## Conclusion
 
 AI-assisted coding helped me understand error messages, investigate their causes, and improve my debugging skills. I also learned that AI-generated suggestions should always be reviewed and tested.
