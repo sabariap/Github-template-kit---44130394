@@ -3,7 +3,7 @@
 # Generative AI Portfolio
 
 **Name:** Sabari A P  
-**Course:** Be  
+**Course:** B.E  
 **Department:** Electronics and Communication Engineering
 
 ## About Me
