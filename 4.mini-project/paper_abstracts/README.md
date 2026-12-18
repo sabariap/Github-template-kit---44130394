@@ -143,3 +143,20 @@ Deploy the project to a Streamlit-compatible hosting service. Add the required
 packages from `requirements.txt`, include `data/paper_abstracts.csv`, and set
 `GROQ_API_KEY` in the host's secret manager (for Streamlit Community Cloud,
 use the app's secrets configuration). Never publish `.env` or commit API keys.
+
+## Known Limitations
+
+- AI-based topic classification requires an active Groq API connection and sufficient token availability.
+- AI-generated results may not be available when API usage limits are reached.
+- The CSV upload and download features are available independently of AI classification.
+
+- ## Application Screenshots
+
+### Application Homepage
+![Application Homepage](app-homepage.png)
+
+### CSV Upload Section
+![CSV Upload Section](csv-upload-section.png)
+
+### Topic Classification Section
+![Topic Classification](topic-classification-section.png)
